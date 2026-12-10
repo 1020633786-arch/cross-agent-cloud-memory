@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨Agent云端记忆系统 · 五大AI娘互动漫画演示</title>
+  <style>
+    :root {
+      --cream: rgba(255, 252, 245, 0.90);
+      --cream-soft: rgba(255, 251, 242, 0.80);
+      --ink: #231c35;
+      --ink-sub: #4e4568;
+      --border: rgba(255, 255, 255, 0.88);
+      --coral: #e11d48;
+      --coral-bg: rgba(255, 241, 242, 0.92);
+      --mint: #059669;
+      --mint-bg: rgba(236, 253, 245, 0.93);
+      --sky: #0284c7;
+      --sky-bg: rgba(240, 249, 255, 0.92);
+      --amber: #d97706;
+      --amber-bg: rgba(255, 251, 235, 0.93);
+      --violet: #7c3aed;
+      --violet-bg: rgba(245, 243, 255, 0.92);
+      --shadow: 0 12px 32px rgba(35, 24, 58, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #fdf6ec;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 明亮通透的高清二次元全屏底图（不再糊成黑砖！） */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center top;
+      transition: background-image 0.45s ease, filter 0.4s ease;
+    }
+    .bg-wash {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 249, 240, 0.14) 0%,
+        rgba(255, 248, 238, 0.34) 45%,
+        rgba(255, 247, 235, 0.68) 100%
+      );
+      transition: opacity 0.4s ease;
+    }
+
+    /* 按 V 键纯净全屏欣赏高清 AI 娘插画 */
+    body.art-only .bg-wash { opacity: 0; }
+    body.art-only .app { opacity: 0; pointer-events: none; transform: scale(0.985); }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 1.8vh, 26px) clamp(22px, 2.6vw, 44px) clamp(56px, 6.2vh, 72px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    /* 顶部轻盈日系贴纸条 */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(8px, 1.1vh, 14px);
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      font-size: clamp(16px, 1.25vw, 22px);
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .page-pill {
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7eb3, #ff758c);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      color: #fff;
+      font-size: clamp(15px, 1.18vw, 20px);
+      font-weight: 900;
+    }
+
+    /* 切幕动画 */
+    .scene {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      gap: clamp(12px, 1.5vh, 20px);
+      animation: bounceIn 0.36s cubic-bezier(.22, 1, .36, 1);
+    }
+    .scene.active { display: flex; }
+
+    @keyframes bounceIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 醒目大标题条（亮底奶油胶囊，手机端一眼扫清） */
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: clamp(12px, 1.4vh, 18px) clamp(20px, 2vw, 30px);
+      border-radius: 22px;
+      background: var(--cream);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .title-bar h1 {
+      font-size: clamp(26px, 2.35vw, 44px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+    .title-bar p {
+      font-size: clamp(16px, 1.25vw, 22px);
+      color: var(--ink-sub);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .candy-btn {
+      cursor: pointer;
+      border: 2.5px solid #fff;
+      background: linear-gradient(135deg, #fb923c, #f43f5e);
+      color: #fff;
+      padding: clamp(10px, 1.1vh, 14px) clamp(18px, 1.6vw, 28px);
+      border-radius: 999px;
+      font-size: clamp(16px, 1.2vw, 21px);
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.34);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .candy-btn:hover { transform: translateY(-2px) scale(1.03); }
+    .candy-btn.mint {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.34);
+    }
+
+    /* 高清无遮挡插画漫画框 */
+    .manga-frame {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 14px 36px rgba(35, 24, 58, 0.22);
+      background: #fff;
+    }
+    .manga-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.55s ease, transform 0.55s ease;
+    }
+
+    /* 角色可爱名牌贴纸（只写纯模型名！） */
+    .cast-strip {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .cast-tag {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      font-size: clamp(15px, 1.2vw, 21px);
+      font-weight: 900;
+      color: var(--ink);
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .cast-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .c-ds { background: #2563eb; }
+    .c-cl { background: #ea580c; }
+    .c-gm { background: #7c3aed; }
+    .c-gp { background: #059669; }
+    .c-gk { background: #18181b; }
+
+    /* ============ Scene 1 & 2: 上大漫画图 + 下 4 格大字条 ============ */
+    .hero-manga {
+      flex: 1.38;
+      min-height: 0;
+    }
+    .hero-manga.dim-before img { filter: saturate(0.28) brightness(0.82); }
+    .hub-on .hero-manga.dim-before img { filter: saturate(1.08) brightness(1.03); transform: scale(1.02); }
+    .hub-on .hero-manga.dim-before {
+      border-color: #fde047;
+      box-shadow: 0 0 38px rgba(250, 204, 21, 0.55);
+    }
+    .hub-on .cast-tag {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .sync-ribbon {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 26px;
+      border-radius: 999px;
+      font-size: clamp(16px, 1.25vw, 22px);
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2.5px solid #fda4af;
+      color: var(--coral);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+      transition: all 0.4s;
+    }
+    .sync-ribbon.live { border-color: #cbd5e1; color: var(--ink-sub); }
+    .hub-on .sync-ribbon.live {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.6);
+    }
+
+    .four-cards {
+      flex: 0.78;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(12px, 1.3vw, 20px);
+      min-height: 0;
+    }
+    .mini-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      padding: clamp(14px, 1.6vh, 22px) 18px;
+      border-radius: 22px;
+      background: var(--coral-bg);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      transition: all 0.4s ease;
+    }
+    .mini-card h3 { font-size: clamp(20px, 1.55vw, 27px); font-weight: 900; color: var(--coral); }
+    .mini-card p { font-size: clamp(16px, 1.2vw, 21px); line-height: 1.42; color: var(--ink); font-weight: 600; }
+
+    .mini-card.good { background: rgba(255, 255, 255, 0.72); opacity: 0.65; }
+    .mini-card.good h3 { color: var(--ink-sub); }
+    .hub-on .mini-card.good {
+      opacity: 1;
+      background: var(--mint-bg);
+      border-color: #6ee7b7;
+      transform: translateY(-3px);
+    }
+    .hub-on .mini-card.good h3 { color: var(--mint); }
+
+    /* ============ Scene 3: 对比不用（左双图对照 + 右清透对比条） ============ */
+    .vs-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.64fr 1.36fr;
+      gap: 20px;
+      min-height: 0;
+    }
+    .dual-art {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .art-label {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: clamp(14px, 1.05vw, 18px);
+      font-weight: 900;
+      color: #fff;
+      background: rgba(225, 29, 72, 0.9);
+      border: 2px solid #fff;
+    }
+    .art-label.ok { background: rgba(5, 150, 105, 0.92); }
+
+    .vs-list {
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 12px;
+      min-height: 0;
+    }
+    .vs-row {
+      display: grid;
+      grid-template-columns: 0.62fr 1fr 1.08fr;
+      gap: 12px;
+    }
+    .vs-cell {
+      display: flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: clamp(17px, 1.3vw, 23px);
+      font-weight: 800;
+      line-height: 1.38;
+      box-shadow: var(--shadow);
+      border: 2.5px solid #fff;
+    }
+    .vs-topic { background: var(--amber-bg); color: #92400e; justify-content: center; font-size: clamp(19px, 1.45vw, 25px); font-weight: 900; }
+    .vs-no { background: var(--coral-bg); color: #881337; }
+    .vs-yes { background: var(--mint-bg); color: #064e3b; border-color: #6ee7b7; }
+
+    /* ============ Scene 4: 对比同类（上露明朗插画视野 + 下4张马卡龙卡） ============ */
+    .sky-peek {
+      flex: 0.42;
+      min-height: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    .peek-chip {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2px solid #fff;
+      font-size: clamp(15px, 1.15vw, 19px);
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    .comp-grid {
+      flex: 1.25;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(12px, 1.4vw, 20px);
+      min-height: 0;
+    }
+    .comp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: 24px;
+      padding: clamp(16px, 1.8vh, 24px) 18px;
+      background: var(--cream);
+      border: 3px solid #fff;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .comp-card.ours {
+      background: linear-gradient(160deg, rgba(236, 253, 245, 0.96), rgba(240, 249, 255, 0.96));
+      border-color: #10b981;
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.28);
+      transform: translateY(-6px);
+    }
+    .c-badge {
+      width: fit-content;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: clamp(14px, 1.05vw, 18px);
+      font-weight: 900;
+      background: #ede9fe;
+      color: var(--violet);
+    }
+    .comp-card.ours .c-badge { background: #10b981; color: #fff; }
+    .comp-card h3 { font-size: clamp(21px, 1.6vw, 28px); font-weight: 900; color: var(--ink); }
+    .comp-pts { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .cp-item {
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      font-size: clamp(15px, 1.15vw, 20px);
+      line-height: 1.42;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .comp-card.ours .cp-item {
+      background: #fff;
+      border-color: #6ee7b7;
+      font-weight: 800;
+      color: #064e3b;
+    }
+
+    /* ============ Scene 5: 三层原理（左高清 Claude 拦 DeepSeek + 右三层大卡） ============ */
+    .split-50 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      min-height: 0;
+    }
+    .layers-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .san-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--amber-bg);
+      border: 2.5px solid #fcd34d;
+      box-shadow: var(--shadow);
+    }
+    .pipe-code {
+      flex: 1;
+      font-family: Consolas, monospace;
+      font-size: clamp(15px, 1.12vw, 19px);
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--coral);
+      transition: all 0.35s;
+    }
+    .pipe-code.clean { color: var(--mint); background: #ecfdf5; border: 1.5px solid #34d399; }
+
+    .layer-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 22px;
+      background: var(--cream);
+      border: 2.5px solid #fff;
+      border-left: 9px solid var(--sky);
+      box-shadow: var(--shadow);
+      transition: transform 0.35s, box-shadow 0.35s;
+    }
+    .layer-item.l1 { border-left-color: var(--violet); }
+    .layer-item.l2 { border-left-color: var(--mint); }
+    .layer-item.pulse { transform: translateX(8px); box-shadow: 0 12px 32px rgba(245, 158, 11, 0.35); }
+    .lm-badge {
+      min-width: 72px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: clamp(18px, 1.4vw, 24px);
+      font-weight: 900;
+      background: var(--sky-bg);
+      color: var(--sky);
+    }
+    .layer-item.l1 .lm-badge { background: var(--violet-bg); color: var(--violet); }
+    .layer-item.l2 .lm-badge { background: var(--mint-bg); color: var(--mint); }
+    .lm-text h3 { font-size: clamp(20px, 1.5vw, 26px); font-weight: 900; color: var(--ink); }
+    .lm-text p { font-size: clamp(16px, 1.18vw, 21px); color: var(--ink-sub); margin-top: 4px; font-weight: 600; }
+
+    /* ============ Scene 6: 亮点演练（上搞笑漫画横幅 + 下清爽终端演示） ============ */
+    .banner-art {
+      flex: 0.62;
+      min-height: 0;
+    }
+    .banner-art img { object-position: center 22%; }
+    .demo-split {
+      flex: 1.15;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      min-height: 0;
+    }
+    .demo-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 20px;
+      border-radius: 22px;
+      background: var(--cream);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      min-height: 0;
+    }
+    .demo-card h2 {
+      font-size: clamp(19px, 1.48vw, 25px);
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink);
+    }
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .t-btn {
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      color: var(--ink-sub);
+      font-size: clamp(14px, 1.08vw, 18px);
+      font-weight: 800;
+      transition: all 0.2s;
+    }
+    .t-btn.active, .t-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .soft-term {
+      flex: 1;
+      background: #231d36;
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: clamp(15px, 1.15vw, 20px);
+      line-height: 1.65;
+      color: #fff7ed;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+    .tc-sky { color: #7dd3fc; font-weight: 800; }
+    .tc-ok { color: #4ade80; font-weight: 800; }
+    .tc-warn { color: #fcd34d; font-weight: 800; }
+    .tc-err { color: #fda4af; font-weight: 800; }
+
+    /* ============ Scene 7: 怎么用（左 Gemini+GPT 拼积木高清图 + 右步骤与后端） ============ */
+    .steps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .step-box {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--cream);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .step-no {
+      width: fit-content;
+      padding: 2px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .step-box h3 { font-size: clamp(18px, 1.35vw, 23px); font-weight: 900; color: var(--ink); }
+    .step-box p { font-size: clamp(14px, 1.05vw, 17px); color: var(--ink-sub); font-weight: 600; }
+
+    .adp-stack { flex: 1; display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px; min-height: 0; }
+    .adp-row {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      border-radius: 20px;
+      background: rgba(255, 252, 245, 0.82);
+      border: 2.5px solid #fff;
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+    }
+    .adp-row.selected {
+      background: var(--mint-bg);
+      border-color: #10b981;
+      transform: translateX(6px);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.24);
+    }
+    .adp-row h3 { font-size: clamp(19px, 1.48vw, 25px); font-weight: 900; color: var(--ink); }
+    .adp-row p { font-size: clamp(15px, 1.15vw, 19px); color: var(--ink-sub); margin-top: 3px; font-weight: 600; }
+    .adp-tag {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(13px, 1vw, 17px);
+      font-weight: 900;
+      white-space: nowrap;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* ============ Scene 8: 门槛与边界（上露咖啡少女横幅 + 下 2x2 马卡龙大实话） ============ */
+    .thresh-grid {
+      flex: 1.15;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-height: 0;
+    }
+    .th-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: clamp(16px, 2vh, 26px) 24px;
+      border-radius: 22px;
+      background: var(--mint-bg);
+      border: 3px solid #fff;
+      box-shadow: var(--shadow);
+    }
+    .th-card.c2 { background: var(--sky-bg); }
+    .th-card.c3 { background: var(--violet-bg); }
+    .th-card.c4 { background: var(--amber-bg); }
+    .th-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .th-top h3 { font-size: clamp(22px, 1.7vw, 30px); font-weight: 900; color: var(--ink); }
+    .th-val {
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: clamp(15px, 1.18vw, 20px);
+      font-weight: 900;
+      background: var(--mint);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .th-card.c2 .th-val { background: var(--sky); }
+    .th-card.c3 .th-val { background: var(--violet); }
+    .th-card.c4 .th-val { background: var(--amber); }
+    .th-desc { font-size: clamp(17px, 1.28vw, 22px); line-height: 1.48; color: var(--ink); font-weight: 600; }
+
+    /* 底部清透悬浮控制条（按 H 隐藏） */
+    .dock {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 252, 245, 0.94);
+      border: 2px solid #fff;
+      box-shadow: 0 10px 28px rgba(35, 24, 58, 0.22);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .dock.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 24px); }
+    .dock button {
+      cursor: pointer;
+      border: none;
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .dock button.cur { background: linear-gradient(135deg, #fb923c, #f43f5e); color: #fff; }
+    .dock .hint-key { font-size: 12px; color: var(--ink-sub); font-weight: 700; padding: 0 6px; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="bg-stage" id="bgStage" style="background-image:url('assets/ai-isolated.jpg');"></div>
+  <div class="bg-wash"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand-pill">🧠 跨Agent云端记忆系统 · Cross-Agent Cloud Memory</div>
+      <div class="page-pill" id="scenePill">1 / 8 · 为什么要用</div>
+    </div>
+
+    <!-- ==================== 1. 为什么要用 ==================== -->
+    <section class="scene active" id="scene-1">
+      <div class="title-bar">
+        <div>
+          <h1>为什么要用？五大 AI 各坐隔间，一换软件就失忆</h1>
+          <p>每个工具都被隔板挡住听不见彼此，你每天都在重复解释同一件事</p>
+        </div>
+      </div>
+      <div class="manga-frame hero-manga">
+        <div class="cast-strip">
+          <div class="cast-tag"><span class="cast-dot c-ds"></span>DeepSeek</div>
+          <div class="cast-tag"><span class="cast-dot c-cl"></span>Claude</div>
+          <div class="cast-tag"><span class="cast-dot c-gm"></span>Gemini</div>
+          <div class="cast-tag"><span class="cast-dot c-gp"></span>GPT</div>
+          <div class="cast-tag"><span class="cast-dot c-gk"></span>Grok</div>
+        </div>
+        <img src="assets/ai-isolated.jpg" alt="五大 AI 娘被隔板隔开各自失忆" style="object-position: center 45%;" />
+        <div class="sync-ribbon">✕ 各自关在独立隔间 · 上下文互不相通</div>
+      </div>
+      <div class="four-cards">
+        <div class="mini-card">
+          <h3>😵 换端即失忆</h3>
+          <p>上午聊完的架构和进度，下午换软件全忘</p>
+        </div>
+        <div class="mini-card">
+          <h3>🗣️ 反复喂规范</h3>
+          <p>新开窗口又重讲端口、环境和编码禁忌</p>
+        </div>
+        <div class="mini-card">
+          <h3>🔁 盲目重造轮子</h3>
+          <p>忘了本机已有现成脚本，闷头重写一遍</p>
+        </div>
+        <div class="mini-card">
+          <h3>🗑️ 记事本越堆越乱</h3>
+          <p>手写 MEMORY.md 只进不出，新旧打架</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 它有什么用 ==================== -->
+    <section class="scene" id="scene-2">
+      <div class="title-bar">
+        <div>
+          <h1>它有什么用？拆掉隔板，让所有 AI 共用一颗大脑</h1>
+          <p>任意客户端接入中枢，即刻共同获得全部 4 项完整能力（绝非单个软件独享）</p>
+        </div>
+        <button class="candy-btn mint" id="btnConnect" onclick="toggleHubConnect()">✨ 接通共享大脑 (Space)</button>
+      </div>
+      <div id="hubPanel" style="flex:1;display:flex;flex-direction:column;gap:clamp(12px,1.5vh,18px);min-height:0;">
+        <div class="manga-frame hero-manga dim-before">
+          <div class="cast-strip">
+            <div class="cast-tag"><span class="cast-dot c-ds"></span>DeepSeek</div>
+            <div class="cast-tag"><span class="cast-dot c-cl"></span>Claude</div>
+            <div class="cast-tag"><span class="cast-dot c-gm"></span>Gemini</div>
+            <div class="cast-tag"><span class="cast-dot c-gp"></span>GPT</div>
+            <div class="cast-tag"><span class="cast-dot c-gk"></span>Grok</div>
+          </div>
+          <img src="assets/ai-synced.jpg" alt="五大 AI 娘共连共享大脑" style="object-position: center 32%;" />
+          <div class="sync-ribbon live" id="flowBadge">待接通（点击右上角按钮或按 Space 点亮）</div>
+        </div>
+        <div class="four-cards">
+          <div class="mini-card good">
+            <h3>🔄 双向共享记忆</h3>
+            <p>任一端写入进度或踩坑，所有接入端实时同步</p>
+          </div>
+          <div class="mini-card good">
+            <h3>⚡ 开场秒知全局</h3>
+            <p>新窗口自动注入偏好、待办与未解风险</p>
+          </div>
+          <div class="mini-card good">
+            <h3>🛡️ 自动避坑防重造</h3>
+            <p>每轮毫秒级召回老坑与已有代码模块</p>
+          </div>
+          <div class="mini-card good">
+            <h3>🧹 门禁体检不腐烂</h3>
+            <p>拦住空壳写入 + 自动冲突体检，越用越准</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 对比「不用」有什么优势 ==================== -->
+    <section class="scene" id="scene-3">
+      <div class="title-bar">
+        <div>
+          <h1>对比「不用」有什么优势？真实开发一天对比</h1>
+          <p>少花冤枉时间当复读机，让每个新窗口第一句就直奔代码</p>
+        </div>
+      </div>
+      <div class="vs-wrap">
+        <div class="dual-art">
+          <div class="manga-frame">
+            <img src="assets/ai-isolated.jpg" alt="不用记忆系统" style="object-position: center 45%;" />
+            <div class="art-label">❌ 不用：各自发呆</div>
+          </div>
+          <div class="manga-frame">
+            <img src="assets/ai-synced.jpg" alt="用了记忆系统" style="object-position: center 32%;" />
+            <div class="art-label ok">✅ 用了：全端联动</div>
+          </div>
+        </div>
+        <div class="vs-list">
+          <div class="vs-row">
+            <div class="vs-cell vs-topic">切换 AI 工具</div>
+            <div class="vs-cell vs-no">😵 复制背景重新交代 5 分钟</div>
+            <div class="vs-cell vs-yes">🚀 开场 1 秒自动接力直接写代码</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell vs-topic">避免重复踩坑</div>
+            <div class="vs-cell vs-no">😵 隔两周换窗口，同一颗雷再踩一遍</div>
+            <div class="vs-cell vs-yes">🛡️ 动手前自动吐出「教训」提前避坑</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell vs-topic">复用已有脚本</div>
+            <div class="vs-cell vs-no">😵 AI 忘了写过啥，默默重造一套轮子</div>
+            <div class="vs-cell vs-yes">📦 L1 磁盘索引直接提示复用现成文件</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell vs-topic">换电脑 / 多机</div>
+            <div class="vs-cell vs-no">😵 规则散落在旧电脑，迁移崩溃</div>
+            <div class="vs-cell vs-yes">☁️ 统一存储源一键拉取，几分钟满血</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 对比其他同类方案 ==================== -->
+    <section class="scene" id="scene-4">
+      <div class="title-bar">
+        <div>
+          <h1>对比其他同类方案，这套系统强在哪里？</h1>
+          <p>不拉踩、讲实在差异：轻巧免费、不靠 AI 自觉、还能长期治理不腐烂</p>
+        </div>
+      </div>
+      <div class="sky-peek">
+        <div class="peek-chip">☕ 背后画风清晰可见 · 按 V 键可随时全屏赏图</div>
+      </div>
+      <div class="comp-grid">
+        <div class="comp-card">
+          <span class="c-badge">土办法</span>
+          <h3>手写 MEMORY.md</h3>
+          <div class="comp-pts">
+            <div class="cp-item">只追加不淘汰，几周就变几千行垃圾堆</div>
+            <div class="cp-item">新旧规则互相打架，白白浪费 Token</div>
+            <div class="cp-item">各软件独立放，没法跨端同步</div>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <span class="c-badge">官方内置</span>
+          <h3>单平台自带记忆</h3>
+          <div class="comp-pts">
+            <div class="cp-item">锁死单一厂商生态，换工具带不走</div>
+            <div class="cp-item">黑盒存储，没法做快照回滚与冲突体检</div>
+            <div class="cp-item">看不见本机已落地的项目代码模块</div>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <span class="c-badge">重型插件</span>
+          <h3>向量库 / MCP 记忆</h3>
+          <div class="comp-pts">
+            <div class="cp-item">常需 Python / Docker 与付费 Embedding API</div>
+            <div class="cp-item">纯靠模型自觉调 MCP，忘了调就没记忆</div>
+            <div class="cp-item">模糊搜索易捞出过时废话，缺写入门禁</div>
+          </div>
+        </div>
+
+        <div class="comp-card ours">
+          <span class="c-badge">✨ 本开源方案</span>
+          <h3>跨Agent云端记忆</h3>
+          <div class="comp-pts">
+            <div class="cp-item">✅ 零依赖纯 Node，本地 4ms 召回、0 API 费</div>
+            <div class="cp-item">✅ 宿主双 Hook 强制无感注入，不靠自觉</div>
+            <div class="cp-item">✅ 严格写入门禁 + 冲突体检 + 数据库随便换</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 原理极简版（Claude 守书架拦 DeepSeek！） ==================== -->
+    <section class="scene" id="scene-5">
+      <div class="title-bar">
+        <div>
+          <h1>怎么做到越用越准？三层整理 + Claude 严守大门！</h1>
+          <p>密钥锁进保护泡绝不出本机，想塞摸鱼废纸条直接举红牌拦下</p>
+        </div>
+        <button class="candy-btn" onclick="runSanitizeDemo()">🛡️ 演示脱敏与三层入库 (Space)</button>
+      </div>
+      <div class="split-50">
+        <div class="manga-frame">
+          <img src="assets/ai-guard.jpg" alt="Claude 大小姐守书架拦住 DeepSeek 蓝鲸娘，Grok 吃瓜看戏" />
+          <div class="sync-ribbon live" style="border-color:#fbbf24;color:#92400e;">🔑 左手锁密钥 · 右手拦废纸团 · 后排 Grok 吃瓜</div>
+        </div>
+        <div class="layers-col">
+          <div class="san-bar">
+            <span style="font-size:22px;">🛡️</span>
+            <div class="pipe-code" id="pipeOut">原始日志：Bearer eyJhbGci... | api_key=sk-demo-****9a8f</div>
+          </div>
+          <div class="layer-item" id="layer-l0">
+            <div class="lm-badge">L0</div>
+            <div class="lm-text">
+              <h3>跨端会话流水（自动采集）</h3>
+              <p>水位线增量扫 4 端日志，上云前先原地抹除密钥与私钥</p>
+            </div>
+          </div>
+          <div class="layer-item l1" id="layer-l1">
+            <div class="lm-badge">L1</div>
+            <div class="lm-text">
+              <h3>项目资产索引（零 API 成本）</h3>
+              <p>纯本地扫一遍代码文件头注释，防 AI 失忆重造轮子</p>
+            </div>
+          </div>
+          <div class="layer-item l2" id="layer-l2">
+            <div class="lm-badge">L2</div>
+            <div class="lm-text">
+              <h3>结构化权威锚点（唯一事实源）</h3>
+              <p>沉淀偏好 / 环境 / 坑 / 决策 / 待办，稳定哈希 ID + 快照</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 亮点现场演练 ==================== -->
+    <section class="scene" id="scene-6">
+      <div class="title-bar">
+        <div>
+          <h1>现场演练：4ms 自动召回 + 拦住 AI 敷衍写空壳</h1>
+          <p>该省 Token 时绝不多喂，该拦垃圾时当场报错打回</p>
+        </div>
+      </div>
+      <div class="manga-frame banner-art">
+        <img src="assets/ai-guard.jpg" alt="图书馆守护场景横幅" />
+      </div>
+      <div class="demo-split">
+        <div class="demo-card">
+          <h2>
+            <span>⚡ 每轮毫秒级自动召回</span>
+            <span id="recallTag" style="font-size:16px;color:var(--mint);">命中 2 层 · 4ms</span>
+          </h2>
+          <div class="pill-tabs">
+            <button class="t-btn active" onclick="simRecall(0)">💬 问：补完支付回调</button>
+            <button class="t-btn" onclick="simRecall(1)">💬 问：升级 Alpine</button>
+            <button class="t-btn" onclick="simRecall(2)">💬 问：好的，继续</button>
+          </div>
+          <div class="soft-term" id="recallOut"></div>
+        </div>
+
+        <div class="demo-card">
+          <h2><span>✋ 写入门禁 &amp; 冲突体检</span></h2>
+          <div class="pill-tabs">
+            <button class="t-btn active" id="g-bad" onclick="runGateDemo('bad')">❌ 写空壳被拒</button>
+            <button class="t-btn" id="g-good" onclick="runGateDemo('good')">✅ 规范入库</button>
+            <button class="t-btn" id="g-audit" onclick="runGateDemo('audit')">🩺 冲突让人拍板</button>
+          </div>
+          <div class="soft-term" id="gateTerm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 怎么用 + 乐高式可插拔数据库 ==================== -->
+    <section class="scene" id="scene-7">
+      <div class="title-bar">
+        <div>
+          <h1>怎么用？3 步一键挂载，数据库像拼积木一样任选</h1>
+          <p>绝不绑死 Supabase：Gemini 和 GPT 拼块一样随心切换本地、云端或自建 DB</p>
+        </div>
+      </div>
+      <div class="split-50">
+        <div class="manga-frame">
+          <img src="assets/ai-blocks.jpg" alt="Gemini 娘与 GPT 娘在咖啡桌前拼接乐高式数据库积木" />
+          <div class="sync-ribbon live" style="border-color:#6ee7b7;color:#065f46;">🧩 文件夹 · 小云朵 · 自建方块 —— 80 行代码随便换</div>
+        </div>
+        <div class="layers-col">
+          <div class="steps-row">
+            <div class="step-box">
+              <span class="step-no">STEP 1</span>
+              <h3>下载解压</h3>
+              <p>免 npm install</p>
+            </div>
+            <div class="step-box">
+              <span class="step-no">STEP 2</span>
+              <h3>打开控制台</h3>
+              <p>双击启动网页</p>
+            </div>
+            <div class="step-box">
+              <span class="step-no">STEP 3</span>
+              <h3>勾选挂载</h3>
+              <p>自动备份可回滚</p>
+            </div>
+          </div>
+          <div class="adp-stack">
+            <div class="adp-row selected" id="adp-0" onclick="selectAdapter(0)">
+              <div>
+                <h3>📁 Local 本地 JSON 模式</h3>
+                <p>免注册 10 秒跑通；指到 OneDrive / iCloud / Syncthing 免费同步</p>
+              </div>
+              <span class="adp-tag">零配置默认</span>
+            </div>
+            <div class="adp-row" id="adp-1" onclick="selectAdapter(1)">
+              <div>
+                <h3>☁️ Supabase (Postgres + RLS)</h3>
+                <p>免费 500MB 云库，自带建表 SQL + RLS 锁，匿名请求 0 权限</p>
+              </div>
+              <span class="adp-tag" style="background:#d1fae5;color:#047857;">默认云端</span>
+            </div>
+            <div class="adp-row" id="adp-2" onclick="selectAdapter(2)">
+              <div>
+                <h3>🛠️ Custom 自定义后端适配器</h3>
+                <p>实现 8 个读写方法，自由对接自建 Postgres / MySQL / SQLite / D1</p>
+              </div>
+              <span class="adp-tag" style="background:#ede9fe;color:#6d28d9;">完全自主</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. 有什么门槛（大实话） ==================== -->
+    <section class="scene" id="scene-8">
+      <div class="title-bar">
+        <div>
+          <h1>有什么门槛和限制？把大实话一次讲清楚</h1>
+          <p>零隐藏费用、零黑盒，也坦诚说明目前的适用边界</p>
+        </div>
+      </div>
+      <div class="manga-frame banner-art">
+        <img src="assets/ai-blocks.jpg" alt="轻松愉快的咖啡桌氛围横幅" style="object-position: center 26%;" />
+      </div>
+      <div class="thresh-grid">
+        <div class="th-card">
+          <div class="th-top">
+            <h3>💰 费用门槛</h3>
+            <span class="th-val">0 元免费</span>
+          </div>
+          <div class="th-desc">个人及非商业用途免费开源（禁止私自商业化）；零 Embedding API 费用；Supabase 免费库或本地存个人完全够用。</div>
+        </div>
+
+        <div class="th-card c2">
+          <div class="th-top">
+            <h3>💻 环境门槛</h3>
+            <span class="th-val">只需 Node.js 18+</span>
+          </div>
+          <div class="th-desc">零第三方依赖包，不用装 Python、Docker 或向量数据库，下载解压直接跑。</div>
+        </div>
+
+        <div class="th-card c3">
+          <div class="th-top">
+            <h3>🖱️ 操作门槛</h3>
+            <span class="th-val">会点鼠标就行</span>
+          </div>
+          <div class="th-desc">网页控制台勾选一键挂载且自动备份可回滚；仅接自建 DB 时才需改约 80 行模板。</div>
+        </div>
+
+        <div class="th-card c4">
+          <div class="th-top">
+            <h3>🌐 平台兼容</h3>
+            <span class="th-val">跨任何平台</span>
+          </div>
+          <div class="th-desc">本质上跨任何平台都能用，只是配置方式略有小差异：支持 Hook / 规则的客户端（Claude Code、Codex、Cursor、Antigravity、OpenCode 等）可全自动注入；其他平台直接跑 CLI 即可。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部控制条 -->
+  <div class="dock" id="dock">
+    <button onclick="prevScene()">←</button>
+    <button class="cur" id="d-1" onclick="goScene(1)">1 为什么用</button>
+    <button id="d-2" onclick="goScene(2)">2 有什么用</button>
+    <button id="d-3" onclick="goScene(3)">3 对比不用</button>
+    <button id="d-4" onclick="goScene(4)">4 对比同类</button>
+    <button id="d-5" onclick="goScene(5)">5 原理守护</button>
+    <button id="d-6" onclick="goScene(6)">6 亮点演练</button>
+    <button id="d-7" onclick="goScene(7)">7 怎么用</button>
+    <button id="d-8" onclick="goScene(8)">8 门槛边界</button>
+    <button onclick="nextScene()">→</button>
+    <span class="hint-key">Space 动画 · V 纯赏图 · H 隐底栏</span>
+  </div>
+
+  <script>
+    const TOTAL = 8;
+    const SCENE_META = [
+      null,
+      { name: '1 / 8 · 为什么要用', bg: 'assets/ai-isolated.jpg' },
+      { name: '2 / 8 · 它有什么用', bg: 'assets/ai-synced.jpg' },
+      { name: '3 / 8 · 对比「不用」的优势', bg: 'assets/ai-synced.jpg' },
+      { name: '4 / 8 · 对比同类方案的优势', bg: 'assets/ai-blocks.jpg' },
+      { name: '5 / 8 · 原理：三层与隐私守护', bg: 'assets/ai-guard.jpg' },
+      { name: '6 / 8 · 亮点现场演练', bg: 'assets/ai-guard.jpg' },
+      { name: '7 / 8 · 怎么用与乐高式数据库', bg: 'assets/ai-blocks.jpg' },
+      { name: '8 / 8 · 门槛与适用边界', bg: 'assets/ai-blocks.jpg' },
+    ];
+
+    let curScene = 1;
+    let hubConnected = false;
+    let curRecallIdx = 0;
+    let curGateIdx = 0;
+    let curAdpIdx = 0;
+
+    function goScene(n) {
+      curScene = Math.max(1, Math.min(TOTAL, n));
+      document.querySelectorAll('.scene').forEach((s, i) => s.classList.toggle('active', i + 1 === curScene));
+      for (let i = 1; i <= TOTAL; i++) {
+        document.getElementById('d-' + i).classList.toggle('cur', i === curScene);
+      }
+      const meta = SCENE_META[curScene];
+      document.getElementById('scenePill').textContent = meta.name;
+      document.getElementById('bgStage').style.backgroundImage = `url('${meta.bg}')`;
+    }
+    function nextScene() { goScene(curScene === TOTAL ? 1 : curScene + 1); }
+    function prevScene() { goScene(curScene === 1 ? TOTAL : curScene - 1); }
+
+    function toggleHubConnect() {
+      hubConnected = !hubConnected;
+      document.getElementById('hubPanel').classList.toggle('hub-on', hubConnected);
+      document.getElementById('btnConnect').textContent = hubConnected ? '✨ 全端已接通共享大脑' : '✨ 接通共享大脑 (Space)';
+      document.getElementById('flowBadge').textContent = hubConnected
+        ? '🌟 已拆掉隔板！五大 AI 娘共同连接唯一云端记忆中枢'
+        : '待接通（点击右上角按钮或按 Space 点亮）';
+    }
+
+    function runSanitizeDemo() {
+      const out = document.getElementById('pipeOut');
+      out.classList.remove('clean');
+      out.textContent = 'Claude 大小姐正在扫描密钥与私钥...';
+      ['layer-l0', 'layer-l1', 'layer-l2'].forEach(id => document.getElementById(id).classList.remove('pulse'));
+      setTimeout(() => {
+        out.textContent = '已净化：Bearer [REDACTED_TOKEN] | api_key=[REDACTED] ✅';
+        out.classList.add('clean');
+        document.getElementById('layer-l0').classList.add('pulse');
+      }, 320);
+      setTimeout(() => document.getElementById('layer-l1').classList.add('pulse'), 680);
+      setTimeout(() => document.getElementById('layer-l2').classList.add('pulse'), 1040);
+    }
+
+    const RECALL_CASES = [
+      {
+        tag: '命中 2 层 · 4ms',
+        text: `=== 本轮自动记忆召回（纯本地 · 4ms）===
+
+· [L2 进行中待办]
+  订单支付回调重试队列 → 下一步：补齐指数退避 Worker
+
+· [L0 跨端线索 · Claude Code]
+  payment-webhook.js 幂等键与签名验签已完成 (12/12)`,
+      },
+      {
+        tag: '提前避坑 · 3ms',
+        text: `=== 本轮自动记忆召回（高危老坑预警）===
+
+· [L2 踩坑锚点]
+  Docker Alpine 镜像缺失原生依赖致 sharp 崩溃
+
+· [教训]
+  含原生 C++ 插件服务统一使用 debian slim 基础镜像！`,
+      },
+      {
+        tag: '短闲聊跳过 · 0 Token',
+        text: `=== 护栏静默跳过 (skip=trivial) ===
+
+返回协议：{ "injectSteps": [] }
+
+识别到「好的 / 继续 / ok」等确认词：
+0 Token 放行，绝不污染上下文窗口！`,
+      },
+    ];
+
+    function simRecall(idx) {
+      curRecallIdx = idx;
+      const btns = document.querySelectorAll('#scene-6 .demo-card:first-child .t-btn');
+      btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('recallTag').textContent = RECALL_CASES[idx].tag;
+      document.getElementById('recallOut').textContent = RECALL_CASES[idx].text;
+    }
+
+    function runGateDemo(mode) {
+      ['g-bad', 'g-good', 'g-audit'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById('g-' + mode).classList.add('active');
+      const t = document.getElementById('gateTerm');
+      if (mode === 'bad') {
+        t.innerHTML = `<span class="tc-sky">$ cmem add pitfall title="镜像报错" lesson="待补"</span>
+
+<span class="tc-err">[cmem] 拒绝写入：缺 trigger / fact，且含占位符「待补」
+       不接受空壳进库！(Exit Code: 2)</span>
+
+<span class="tc-warn">✋ 当场举红牌拦住废纸团，记忆书架零垃圾！</span>`;
+      } else if (mode === 'good') {
+        t.innerHTML = `<span class="tc-sky">$ cmem add pitfall title="Alpine 缺依赖致 sharp 崩溃"
+  trigger="Docker、Alpine" fact="musl ABI 不匹配"
+  lesson="原生插件服务统一用 debian slim 镜像"</span>
+
+<span class="tc-ok">✅ 已入库 [pitfall-3f91d4] 并同步唯一事实源</span>
+<span class="tc-warn">⚠ 自动查重：检测到 1 条相似旧坑，建议核对</span>`;
+      } else {
+        t.innerHTML = `<span class="tc-sky">$ cmem audit</span>
+
+<span class="tc-warn">⚠️ 抓出 1 组疑似冲突（同触发词：镜像、升级）</span>
+  · [pitfall-8c12] 统一用 node:18-alpine（旧）
+  ↔ [pitfall-3f91] Alpine 缺依赖致 sharp 崩溃（新）
+
+<span class="tc-ok">→ 真过时：cmem retire 退出热区（随时可 revive 撤回）
+→ 互补分工：标 non_conflict · 工具抓嫌疑，人来拍板！</span>`;
+      }
+    }
+
+    function selectAdapter(idx) {
+      curAdpIdx = idx;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('adp-' + i).classList.toggle('selected', i === idx);
+      }
+    }
+
+    const GATE_MODES = ['bad', 'good', 'audit'];
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextScene();
+      else if (e.key === 'ArrowLeft') prevScene();
+      else if (e.key === 'h' || e.key === 'H') {
+        document.getElementById('dock').classList.toggle('hidden');
+      } else if (e.key === 'v' || e.key === 'V') {
+        document.body.classList.toggle('art-only');
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (curScene === 2) toggleHubConnect();
+        else if (curScene === 5) runSanitizeDemo();
+        else if (curScene === 6) {
+          simRecall((curRecallIdx + 1) % 3);
+          curGateIdx = (curGateIdx + 1) % 3;
+          runGateDemo(GATE_MODES[curGateIdx]);
+        } else if (curScene === 7) selectAdapter((curAdpIdx + 1) % 3);
+      }
+    });
+
+    simRecall(0);
+    runGateDemo('bad');
+  </script>
+</body>
+</html>

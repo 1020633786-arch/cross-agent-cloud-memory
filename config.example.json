@@ -1,0 +1,31 @@
+{
+  "deviceId": "auto",
+  "profileName": "",
+  "timezoneOffsetHours": 8,
+  "storage": {
+    "type": "supabase",
+    "localDir": "./data",
+    "supabaseUrl": "https://your-project-id.supabase.co",
+    "supabaseServiceKey": "paste-your-service-role-key-here",
+    "adapterPath": ""
+  },
+  "proxy": "",
+  "indexRoots": [],
+  "extraAccounts": [],
+  "collector": {
+    "highValueKeywords": []
+  },
+  "privacy": {
+    "excludePathKeywords": [
+      "private",
+      "secrets",
+      ".ssh"
+    ],
+    "redactRegexes": [],
+    "maxSnippetChars": 320
+  },
+  "governance": {
+    "fastPathRoutes": [],
+    "conceptBridges": []
+  }
+}

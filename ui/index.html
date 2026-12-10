@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨Agent云端记忆系统 · 控制台</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --card: #182238;
+      --border: #283552;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #38bdf8;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: #10b981;
+      --ok-text: #34d399;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-border: #ef4444;
+      --err-text: #f87171;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 21px; letter-spacing: 0.3px; }
+    .header-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .badge.err { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15.5px; color: #e2e8f0; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #23314d;
+      color: var(--text);
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    button:hover { background: #2f4062; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger { border-color: #991b1b; color: #fca5a5; }
+
+    .banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .banner.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .banner.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-label { width: 160px; font-size: 13px; color: var(--muted); flex-shrink: 0; }
+    .input, select {
+      flex: 1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+    }
+    .hint { font-size: 12px; color: var(--muted); margin: 4px 0 12px 170px; }
+
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .p-card.disabled { opacity: 0.55; }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .p-title { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 700; cursor: pointer; }
+    .p-title input { width: 17px; height: 17px; }
+    .status-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+    .status-box.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+    .status-box.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    pre.brief-box {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      color: #cbd5e1;
+      margin: 0;
+    }
+    .item-list { display: grid; gap: 10px; }
+    .mem-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .mem-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .tag.dead { background: var(--err-bg); color: var(--err-text); }
+    .tag.pitfall { background: var(--warn-bg); color: var(--warn-text); }
+    .mem-body { color: #cbd5e1; white-space: pre-wrap; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🧠 跨Agent云端记忆系统 · 本地控制台</h1>
+        <div class="header-sub" id="subInfo">正在读取存储后端与本机状态...</div>
+      </div>
+      <div id="backendBadge" class="badge">检测中...</div>
+    </div>
+
+    <div id="globalBanner" class="banner"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('deploy', this)">🚀 客户端挂载</button>
+      <button class="tab-btn" onclick="switchTab('storage', this)">🗄️ 存储后端配置</button>
+      <button class="tab-btn" onclick="switchTab('browser', this)">🔍 记忆简报与浏览器</button>
+    </div>
+
+    <!-- Tab 1: 跨Agent一键挂载 -->
+    <div id="tab-deploy" class="tab-panel active">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button class="primary" id="btnDeploy" onclick="runDeploy()">🚀 一键挂载并验收所选客户端</button>
+          <button id="btnSync" onclick="runSync()">🔄 立即同步记忆</button>
+          <button class="danger" id="btnRollback" onclick="runRollback()">⏪ 一键回滚上次修改</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:12.5px;color:var(--muted);">后台每5分钟静默采集同步：</span>
+          <button id="btnAutoSync" onclick="toggleAutoSync()">检测中...</button>
+        </div>
+      </div>
+
+      <div class="p-card" id="card-claude">
+        <div class="p-head">
+          <label class="p-title"><input type="checkbox" id="chk-claude" onchange="toggleCard('claude')" /><span>Claude Code</span></label>
+          <span style="font-size:12px;color:var(--muted);">SessionStart (startup + compact) + UserPromptSubmit 每轮召回</span>
+        </div>
+        <div class="form-row">
+          <span class="form-label">配置目录 (.claude)：</span>
+          <input class="input" id="claude-configDir" />
+          <button class="win-only" onclick="browseFor('claude-configDir')">📂 浏览</button>
+        </div>
+        <div id="status-claude" class="status-box"></div>
+      </div>
+
+      <div class="p-card" id="card-antigravity">
+        <div class="p-head">
+          <label class="p-title"><input type="checkbox" id="chk-antigravity" onchange="toggleCard('antigravity')" /><span>Antigravity</span></label>
+          <span style="font-size:12px;color:var(--muted);">Plugin + SessionStart + PreInvocation 每轮毫秒级召回</span>
+        </div>
+        <div class="form-row">
+          <span class="form-label">配置目录 (.gemini/config)：</span>
+          <input class="input" id="antigravity-configDir" />
+          <button class="win-only" onclick="browseFor('antigravity-configDir')">📂 浏览</button>
+        </div>
+        <div id="status-antigravity" class="status-box"></div>
+      </div>
+
+      <div class="p-card" id="card-workbuddy">
+        <div class="p-head">
+          <label class="p-title"><input type="checkbox" id="chk-workbuddy" onchange="toggleCard('workbuddy')" /><span>WorkBuddy / CodeBuddy</span></label>
+          <span style="font-size:12px;color:var(--muted);">SessionStart + UserPromptSubmit 双 Hook 注入</span>
+        </div>
+        <div class="form-row">
+          <span class="form-label">配置目录 (.codebuddy)：</span>
+          <input class="input" id="workbuddy-configDir" />
+          <button class="win-only" onclick="browseFor('workbuddy-configDir')">📂 浏览</button>
+        </div>
+        <div id="status-workbuddy" class="status-box"></div>
+      </div>
+
+      <div class="p-card" id="card-dsh">
+        <div class="p-head">
+          <label class="p-title"><input type="checkbox" id="chk-dsh" onchange="toggleCard('dsh')" /><span>DSH (DeepSeek Harness)</span></label>
+          <span style="font-size:12px;color:var(--muted);">工作区根自动生成 MEMORY-BRIEF.md</span>
+        </div>
+        <div class="form-row">
+          <span class="form-label">工作区根目录：</span>
+          <input class="input" id="dsh-workspaceDir" />
+          <button class="win-only" onclick="browseFor('dsh-workspaceDir')">📂 浏览</button>
+        </div>
+        <div id="status-dsh" class="status-box"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 可插拔存储后端配置 -->
+    <div id="tab-storage" class="tab-panel">
+      <div class="card">
+        <h2>🗄️ 可插拔存储后端（不绑死任何单一数据库）</h2>
+        <div class="form-row">
+          <span class="form-label">存储后端类型：</span>
+          <select id="cfg-type" onchange="toggleStorageFields()">
+            <option value="supabase">supabase — 默认云端推荐：Supabase 免费库 + RLS 权限锁（多机实时同步）</option>
+            <option value="local">local — 不挂云端：本地 JSON 存储（可指 OneDrive / iCloud / Syncthing 免费同步）</option>
+            <option value="custom">custom — 自定义其他第三方云端库（自建 Postgres / MySQL / SQLite / D1 / REST API）</option>
+          </select>
+        </div>
+
+        <div id="grp-local">
+          <div class="form-row">
+            <span class="form-label">本地数据目录：</span>
+            <input class="input" id="cfg-localDir" placeholder="./data" />
+            <button class="win-only" onclick="browseFor('cfg-localDir')">📂 浏览</button>
+          </div>
+          <div class="hint">开箱即用，无需注册账号；若指向网盘同步目录即可自动多机同步。</div>
+        </div>
+
+        <div id="grp-supabase" style="display:none;">
+          <div class="form-row">
+            <span class="form-label">Supabase Project URL：</span>
+            <input class="input" id="cfg-supabaseUrl" placeholder="https://your-project-id.supabase.co" />
+          </div>
+          <div class="form-row">
+            <span class="form-label">Service Role Key：</span>
+            <input class="input" id="cfg-supabaseKey" type="password" placeholder="留空表示保留已保存密钥" />
+          </div>
+          <div class="hint">先在 Supabase SQL Editor 执行 sql/init.sql 建表并开启 RLS 锁，仅本机 service_role 可读写。</div>
+        </div>
+
+        <div id="grp-custom" style="display:none;">
+          <div class="form-row">
+            <span class="form-label">适配器脚本路径：</span>
+            <input class="input" id="cfg-adapterPath" placeholder="./my-adapter.js" />
+          </div>
+          <div class="hint">参考 lib/storage/custom-adapter.example.js 实现 8 个读写方法即可替换任意数据库。</div>
+        </div>
+
+        <div class="form-row">
+          <span class="form-label">简报称呼（可选）：</span>
+          <input class="input" id="cfg-profileName" placeholder="例如：你的昵称，留空不显示" />
+        </div>
+        <div class="form-row">
+          <span class="form-label">自定义代理（可选）：</span>
+          <input class="input" id="cfg-proxy" placeholder="留空自动探测系统代理，或填 127.0.0.1:7890" />
+        </div>
+
+        <div style="margin-top:14px;padding-left:170px;">
+          <button class="primary" onclick="saveConfig()">💾 保存配置并重新检测连通性</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: 记忆简报与浏览器 -->
+    <div id="tab-browser" class="tab-panel">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val" id="st-anchors">-</div><div class="stat-lbl">L2 权威锚点</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-events">-</div><div class="stat-lbl">L0 跨端会话线索</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-assets">-</div><div class="stat-lbl">L1 磁盘项目模块</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-pairs">-</div><div class="stat-lbl">待核冲突嫌疑</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">📄 开场自动注入简报预览（SessionStart 实际输出）</h2>
+          <button onclick="loadMemory()">🔄 刷新预览</button>
+        </div>
+        <pre id="briefPreview" class="brief-box">加载中...</pre>
+      </div>
+
+      <div class="card">
+        <h2>⚓ L2 锚点清单（偏好 / 环境 / 踩坑 / 架构决策 / 待办）</h2>
+        <div id="anchorList" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>🧵 L0 最近跨Agent对话线索</h2>
+        <div id="eventList" class="item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appState = null;
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function showBanner(ok, html) {
+      const b = document.getElementById('globalBanner');
+      b.className = 'banner ' + (ok ? 'ok' : 'err');
+      b.innerHTML = html;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'browser') loadMemory();
+    }
+
+    function toggleCard(key) {
+      const checked = document.getElementById('chk-' + key).checked;
+      document.getElementById('card-' + key).classList.toggle('disabled', !checked);
+    }
+
+    function toggleStorageFields() {
+      const t = document.getElementById('cfg-type').value;
+      document.getElementById('grp-local').style.display = t === 'local' ? 'block' : 'none';
+      document.getElementById('grp-supabase').style.display = t === 'supabase' ? 'block' : 'none';
+      document.getElementById('grp-custom').style.display = t === 'custom' ? 'block' : 'none';
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      const data = await res.json();
+      appState = data;
+
+      document.getElementById('subInfo').innerHTML =
+        `设备: <b>${esc(data.deviceId)}</b> · 存储后端: <b>${esc(data.storageLabel)}</b> · 代理: <b>${esc(data.proxy)}</b> · ` +
+        `记忆规模: <b>${data.anchorCount}</b> 锚点 / <b>${data.eventCount}</b> 线索 / <b>${data.assetCount}</b> 模块`;
+
+      const badge = document.getElementById('backendBadge');
+      if (data.backendOk) {
+        badge.className = 'badge ok';
+        badge.textContent = '🟢 后端就绪 (' + data.backendVia + ')';
+      } else {
+        badge.className = 'badge err';
+        badge.textContent = '🔴 后端未就绪: ' + (data.backendErr || '未配置');
+      }
+
+      const btnAuto = document.getElementById('btnAutoSync');
+      if (data.autoSync && data.autoSync.supported === false) {
+        btnAuto.textContent = 'ℹ 请用 crontab';
+        btnAuto.disabled = true;
+      } else {
+        btnAuto.textContent = data.autoSync && data.autoSync.enabled ? '🟢 已开启 (点击关闭)' : '⚪ 未开启 (点击开启)';
+      }
+
+      if (!data.isWindows) {
+        document.querySelectorAll('.win-only').forEach(el => (el.style.display = 'none'));
+      }
+
+      const d = data.defaults;
+      for (const key of ['claude', 'antigravity', 'workbuddy', 'dsh']) {
+        const spec = d[key];
+        document.getElementById('chk-' + key).checked = !!spec.enabled;
+        toggleCard(key);
+        const cfgEl = document.getElementById(key + '-configDir');
+        if (cfgEl && spec.configDir) cfgEl.value = spec.configDir;
+        const wsEl = document.getElementById(key + '-workspaceDir');
+        if (wsEl && spec.workspaceDir) wsEl.value = spec.workspaceDir;
+      }
+
+      const sf = data.storageForm || {};
+      document.getElementById('cfg-type').value = sf.type || 'local';
+      document.getElementById('cfg-localDir').value = sf.localDir || './data';
+      document.getElementById('cfg-supabaseUrl').value = sf.supabaseUrl || '';
+      document.getElementById('cfg-supabaseKey').placeholder = sf.hasSupabaseKey
+        ? '已保存密钥（留空保持不变）'
+        : '粘贴 service_role key';
+      document.getElementById('cfg-adapterPath').value = sf.adapterPath || '';
+      document.getElementById('cfg-profileName').value = data.profileName || '';
+      document.getElementById('cfg-proxy').value = sf.proxy || '';
+      toggleStorageFields();
+    }
+
+    async function loadMemory() {
+      const res = await fetch('/api/memory');
+      const data = await res.json();
+      document.getElementById('st-anchors').textContent = data.anchors.length;
+      document.getElementById('st-events').textContent = data.events.length;
+      document.getElementById('st-assets').textContent = appState ? appState.assetCount : '-';
+      document.getElementById('st-pairs').textContent = data.auditSummary ? data.auditSummary.pairs : 0;
+      document.getElementById('briefPreview').textContent = data.brief || '（暂无记忆数据，可运行 demo-seed.js 或 cmem add 写入）';
+
+      const aList = document.getElementById('anchorList');
+      aList.innerHTML = data.anchors.length
+        ? data.anchors.map(a => `
+            <div class="mem-item">
+              <div class="mem-head">
+                <div>
+                  <span class="tag ${a.category === 'pitfall' ? 'pitfall' : ''} ${a.status === 'dead' ? 'dead' : ''}">${esc(a.category)}/${esc(a.status)}</span>
+                  <b>${esc(a.title)}</b>
+                </div>
+                <span style="font-size:11.5px;color:var(--muted);font-family:Consolas,monospace;">${esc(a.id)} · v${a.version || 1}</span>
+              </div>
+              <div class="mem-body">${esc(a.content)}</div>
+            </div>
+          `).join('')
+        : '<div style="color:var(--muted);font-size:13px;">暂无 L2 锚点，可使用 <code>cmem add</code> 或 <code>node templates/demo-seed.js</code> 创建。</div>';
+
+      const eList = document.getElementById('eventList');
+      eList.innerHTML = data.events.length
+        ? data.events.slice(0, 20).map(e => `
+            <div class="mem-item">
+              <div class="mem-head">
+                <div>
+                  <span class="tag">${esc(e.platform)}@${esc(e.account)}</span>
+                  <b>${esc(e.title || e.session_id)}</b>
+                </div>
+                <span style="font-size:11.5px;color:var(--muted);">${esc((e.ts || '').slice(0, 16).replace('T', ' '))}</span>
+              </div>
+              <div class="mem-body">${esc(e.summary)}</div>
+            </div>
+          `).join('')
+        : '<div style="color:var(--muted);font-size:13px;">暂无 L0 跨端线索，可点击「立即同步记忆」自动采集。</div>';
+    }
+
+    async function browseFor(inputId) {
+      const el = document.getElementById(inputId);
+      const res = await fetch('/api/pick-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initialDir: el.value }),
+      });
+      const data = await res.json();
+      if (data.path) el.value = data.path;
+    }
+
+    async function saveConfig() {
+      const payload = {
+        type: document.getElementById('cfg-type').value,
+        localDir: document.getElementById('cfg-localDir').value,
+        supabaseUrl: document.getElementById('cfg-supabaseUrl').value,
+        supabaseServiceKey: document.getElementById('cfg-supabaseKey').value,
+        adapterPath: document.getElementById('cfg-adapterPath').value,
+        profileName: document.getElementById('cfg-profileName').value,
+        proxy: document.getElementById('cfg-proxy').value,
+      };
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('cfg-supabaseKey').value = '';
+        showBanner(true, '✅ 配置已保存到 <code>config.local.json</code>，正在刷新连通性状态...');
+        await loadState();
+      } else {
+        showBanner(false, '❌ 保存失败: ' + esc(data.error));
+      }
+    }
+
+    async function runDeploy() {
+      const btn = document.getElementById('btnDeploy');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在备份、挂载并试跑验收...';
+
+      const platforms = {};
+      for (const key of ['claude', 'antigravity', 'workbuddy', 'dsh']) {
+        const box = document.getElementById('status-' + key);
+        box.className = 'status-box';
+        box.textContent = '';
+        platforms[key] = {
+          enabled: document.getElementById('chk-' + key).checked,
+          mountMemory: true,
+          installRules: true,
+          configDir: (document.getElementById(key + '-configDir') || {}).value || '',
+          workspaceDir: (document.getElementById(key + '-workspaceDir') || {}).value || '',
+        };
+      }
+
+      try {
+        const res = await fetch('/api/deploy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ platforms }),
+        });
+        const data = await res.json();
+        if (!data.results || !data.results.length) {
+          showBanner(false, '❌ ' + esc(data.error || '未执行部署'));
+          return;
+        }
+        for (const r of data.results) {
+          const box = document.getElementById('status-' + r.platform);
+          if (r.ok) {
+            box.className = 'status-box ok';
+            box.innerHTML = '<b>✅ 挂载并试跑验收通过</b><br/>' + (r.details || []).map(x => '· ' + esc(x)).join('<br/>');
+          } else {
+            box.className = 'status-box err';
+            box.innerHTML = '<b>❌ ' + esc(r.error) + '</b>';
+          }
+        }
+        showBanner(
+          data.ok,
+          data.ok
+            ? `✅ 所选客户端全部挂载并验收通过（原配置已备份至 <code>${esc(data.backupDir)}</code>，随时可一键回滚）`
+            : '⚠️ 部分客户端挂载失败，请查看对应卡片的报错提示。'
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 一键挂载并验收所选客户端';
+      }
+    }
+
+    async function runRollback() {
+      const res = await fetch('/api/rollback', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        showBanner(true, `⏪ 已回滚至备份批次 <b>${esc(data.stamp)}</b>（恢复 ${data.restoredCount} 个，清理 ${data.removedCount} 个）`);
+      } else {
+        showBanner(false, '❌ 回滚失败: ' + esc(data.error));
+      }
+    }
+
+    async function runSync() {
+      const btn = document.getElementById('btnSync');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在同步...';
+      try {
+        const res = await fetch('/api/sync', { method: 'POST' });
+        const data = await res.json();
+        if (data.ok) {
+          showBanner(true, `🔄 双向同步完成！当前 L2 锚点 <b>${data.anchorCount}</b> 条，L0 线索 <b>${data.eventCount}</b> 条。`);
+          await loadState();
+        } else {
+          showBanner(false, '❌ 同步失败: ' + esc(data.error));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 立即同步记忆';
+      }
+    }
+
+    async function toggleAutoSync() {
+      const cur = appState && appState.autoSync && appState.autoSync.enabled;
+      const res = await fetch('/api/auto-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !cur }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        await loadState();
+        showBanner(true, data.autoSync.enabled ? '🟢 已开启后台每 5 分钟静默同步（无黑框弹窗）' : '⚪ 已关闭后台定时同步');
+      } else {
+        showBanner(false, '❌ 设置失败: ' + esc(data.error));
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
