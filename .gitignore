@@ -1,0 +1,13 @@
+# 本地私密配置、运行缓存与个人视频脚本（切勿提交）
+config.local.json
+cache/
+data/
+backups/
+runtime/
+dist/
+video-assets/
+*.log
+*.bak
+*.tmp*
+.DS_Store
+Thumbs.db
